@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF → Canva コンバーター</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="PDF資料のデザイン・色・フォント・レイアウトをそのまま再現して、Canvaで編集できるPPTXに変換するローカルアプリ。">
+<style>
+  :root {
+    --grad: linear-gradient(135deg, #8b3dff 0%, #00c4cc 100%);
+    --purple: #8b3dff;
+    --teal: #00c4cc;
+    --ink: #1a1a2e;
+    --muted: #6b7280;
+    --bg: #f6f5fb;
+    --card: #ffffff;
+    --line: #e8e6f2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+                 Meiryo, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding: 72px 0 48px; }
+  .badges {
+    display: inline-flex; align-items: center; gap: 16px;
+    font-size: 34px; font-weight: 800; margin-bottom: 26px;
+  }
+  .badge {
+    color: #fff; border-radius: 16px; padding: 8px 22px;
+    background: var(--grad);
+    box-shadow: 0 10px 30px rgba(120, 70, 220, .28);
+  }
+  .badge.canva { background: linear-gradient(135deg, #00c4cc, #7d2ae8); }
+  .arrow { color: var(--muted); font-weight: 400; }
+  h1 {
+    font-size: 30px; line-height: 1.5; margin-bottom: 16px; letter-spacing: .01em;
+  }
+  h1 .hl {
+    background: var(--grad); -webkit-background-clip: text;
+    background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lead { font-size: 16.5px; color: var(--muted); max-width: 620px; margin: 0 auto 34px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 15px 30px; border-radius: 13px; font-size: 16.5px;
+    font-weight: 700; text-decoration: none; transition: transform .15s, box-shadow .15s;
+  }
+  .btn.primary {
+    color: #fff; background: var(--grad);
+    box-shadow: 0 10px 26px rgba(120, 70, 220, .32);
+  }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(120, 70, 220, .4); }
+  .btn.ghost {
+    color: var(--ink); background: #fff; border: 1.5px solid var(--line);
+  }
+  .btn.ghost:hover { transform: translateY(-2px); border-color: var(--purple); }
+  .os-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Section ---------- */
+  section { padding: 46px 0; }
+  .sec-title { text-align: center; font-size: 23px; font-weight: 800; margin-bottom: 8px; }
+  .sec-sub { text-align: center; color: var(--muted); font-size: 14.5px; margin-bottom: 34px; }
+
+  /* ---------- Steps ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 26px 22px; text-align: center;
+  }
+  .step .num {
+    width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%;
+    background: var(--grad); color: #fff; font-size: 20px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- Features ---------- */
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .feat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; display: flex; gap: 15px; align-items: flex-start;
+  }
+  .feat .ic {
+    flex: 0 0 44px; height: 44px; border-radius: 12px; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: #f2edff;
+  }
+  .feat h3 { font-size: 15.5px; margin-bottom: 4px; }
+  .feat p { font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- Privacy banner ---------- */
+  .privacy {
+    background: linear-gradient(135deg, #f3edff, #e8fbfb);
+    border: 1px solid var(--line); border-radius: 20px;
+    padding: 30px; text-align: center; margin: 10px 0;
+  }
+  .privacy .big { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .privacy p { color: var(--muted); font-size: 14.5px; }
+
+  /* ---------- How to open ---------- */
+  .open-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 30px; max-width: 680px; margin: 0 auto;
+  }
+  .open-card ol { list-style: none; counter-reset: s; }
+  .open-card li {
+    counter-increment: s; display: flex; gap: 14px; align-items: baseline;
+    padding: 9px 0; font-size: 15px;
+  }
+  .open-card li::before {
+    content: counter(s); flex: 0 0 26px; height: 26px; margin-top: 2px;
+    background: var(--grad); color: #fff; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  code {
+    background: #f0eef8; padding: 2px 8px; border-radius: 6px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px;
+  }
+
+  footer {
+    text-align: center; padding: 40px 0 60px; color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--purple); text-decoration: none; }
+
+  @media (max-width: 680px) {
+    .steps, .features { grid-template-columns: 1fr; }
+    .badges { font-size: 26px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="badges">
+        <span class="badge">PDF</span>
+        <span class="arrow">→</span>
+        <span class="badge canva">Canva</span>
+      </div>
+      <h1>PDF資料を、デザインそのままで<br><span class="hl">Canvaで編集できる形</span>に変換</h1>
+      <p class="lead">
+        色・フォント・レイアウト・装飾をなるべく忠実に再現したまま、
+        PDFをCanvaで編集できるPPTXファイルに変換します。
+        文字が取り出せないPDFも、Mac内蔵のOCRで文字を復元します。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="./pdf2canva.zip" download>⬇️ ダウンロード（ZIP）</a>
+      </div>
+      <div class="os-note">macOS 推奨（Windows / Linux でも動作しますが、文字復元OCRはMac専用です）</div>
+    </div>
+
+    <section>
+      <div class="sec-title">3ステップで使えます</div>
+      <div class="sec-sub">むずかしい設定はいりません</div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>PDFを入れる</h3>
+          <p>変換したいPDFを画面にドラッグ＆ドロップするだけ。</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>変換する</h3>
+          <p>ボタンを押すと、数十秒〜数分でPPTXができあがります。</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>Canvaで開く</h3>
+          <p>できたファイルをCanvaにドラッグ＆ドロップすれば編集OK。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="privacy">
+        <div class="big">🔒 ファイルは外に出ません</div>
+        <p>変換もOCRもすべてお使いのパソコンの中だけで処理されます。<br>PDFがどこかにアップロードされることはありません。</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">できること</div>
+      <div class="sec-sub">「見た目そのまま」と「編集しやすさ」を両立</div>
+      <div class="features">
+        <div class="feat">
+          <div class="ic">🎨</div>
+          <div>
+            <h3>デザインを忠実に再現</h3>
+            <p>背景・図形・グラデーション・装飾をピクセル単位でそのまま再現します。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="ic">✏️</div>
+          <div>
+            <h3>文字はそのまま編集可能</h3>
+            <p>位置・サイズ・色・太字を保ったまま、Canvaで書き換えられるテキストに。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="ic">🔍</div>
+          <div>
+            <h3>文字化けPDFも復元</h3>
+            <p>文字が取り出せないPDFは、Mac内蔵のOCRで実際の文字を読み取って復元します。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="ic">🖼️</div>
+          <div>
+            <h3>画像は個別パーツに分離</h3>
+            <p>写真やロゴは独立した部品として取り出すので、Canvaで自由に動かせます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">かんたんな始め方（Mac）</div>
+      <div class="sec-sub">ターミナルが苦手でも大丈夫</div>
+      <div class="open-card">
+        <ol>
+          <li>上の「ダウンロード（ZIP）」を押して、ZIPを解凍します。</li>
+          <li>フォルダの中の <code>起動.command</code> を <b>ダブルクリック</b>します。</li>
+          <li>初回だけ自動で準備が走り、ブラウザでアプリが開きます。次回からは一瞬です。</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      MIT License<br>
+      Made with ❤️ for creators who love Canva
+    </footer>
+
+  </div>
+
+</body>
+</html>
